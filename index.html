@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rift Search</title>
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+:root {
+  --bg-dark: #0d1117;
+  --bg-light: #f9f9f9;
+  --text-dark: #c9d1d9;
+  --text-light: #111;
+  --accent: #58a6ff;
+  --button-dark: #238636;
+  --button-light: #4CAF50;
+  --hover-bg-dark: #21262d;
+  --hover-bg-light: #d0d0d0;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: var(--bg-dark);
+    color: var(--text-dark);
+    transition: background 0.3s, color 0.3s;
+    text-align: center;
+}
+
+header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 0 20px 0;
+}
+
+header img {
+    height: 60px;
+    margin-right: 20px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 2.5rem;
+    color: var(--accent);
+}
+
+#toggleMode {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    background: var(--button-dark);
+    color: white;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background 0.3s;
+}
+#toggleMode:hover { background: #2ea043; }
+
+#searchContainer {
+    margin-top: 60px;
+}
+
+#searchBox {
+    width: 60%;
+    max-width: 600px;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-size: 18px;
+    margin-right: 10px;
+    background: #161b22;
+    color: white;
+    transition: background 0.3s, color 0.3s;
+}
+
+button#searchBtn {
+    padding: 14px 24px;
+    border-radius: 12px;
+    border: none;
+    background: var(--button-dark);
+    color: white;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+button#searchBtn:hover { background: #2ea043; }
+
+#results {
+    margin-top: 50px;
+    text-align: left;
+    width: 60%;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.result {
+    background: #161b22;
+    margin: 10px 0;
+    padding: 18px;
+    border-radius: 12px;
+    transition: background 0.3s;
+}
+.result:hover {
+    background: var(--hover-bg-dark);
+}
+.result a { color: var(--accent); text-decoration: none; font-size: 1.2rem; }
+.result p { margin: 5px 0 0; font-size: 1rem; }
+
+body.light {
+    background: var(--bg-light);
+    color: var(--text-light);
+}
+body.light #searchBox { background: #fff; color: #111; }
+body.light #results .result { background: #e0e0e0; }
+body.light #results .result:hover { background: var(--hover-bg-light); }
+body.light #toggleMode { background: var(--button-light); }
+body.light button#searchBtn { background: var(--button-light); }
+</style>
+</head>
+<body>
+<button id="toggleMode">Light Mode</button>
+
+<header>
+    <img src="logo.png" alt="Rift Search Logo">
+    <h1>Rift Search</h1>
+</header>
+
+<div id="searchContainer">
+    <input id="searchBox" placeholder="Search the web..." autocomplete="off"/>
+    <button id="searchBtn" onclick="doSearch()">Search</button>
+</div>
+
+<div id="results"></div>
+
+<script>
+const toggleBtn = document.getElementById("toggleMode");
+toggleBtn.addEventListener("click", () => {
+    document.body.classList.toggle("light");
+    toggleBtn.textContent = document.body.classList.contains("light") ? "Dark Mode" : "Light Mode";
+});
+
+async function doSearch() {
+    const query = document.getElementById("searchBox").value.trim();
+    const resultsDiv = document.getElementById("results");
+    resultsDiv.innerHTML = "";
+    if (!query) return;
+
+    try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+        const data = await res.json();
+
+        if (data.results.length === 0) {
+            resultsDiv.innerHTML = "<p>No results found.</p>";
+            return;
+        }
+
+        data.results.forEach(r => {
+            const div = document.createElement("div");
+            div.className = "result";
+            div.innerHTML = `<a href="${r.url}" target="_blank">${r.title}</a><p>${r.content}</p>`;
+            resultsDiv.appendChild(div);
+        });
+    } catch (err) {
+        resultsDiv.innerHTML = "<p>Error fetching results. Try again later.</p>";
+        console.error(err);
+    }
+}
+
+// Press Enter to search
+document.getElementById("searchBox").addEventListener("keydown", e => {
+    if (e.key === "Enter") doSearch();
+});
+</script>
+</body>
+</html>
